@@ -1,0 +1,6 @@
+{
+  "name": "Caleidoscoop Camera",
+  "description": "Een interactieve WebGL caleidoscoop camera met procedurele patronen en camera feed.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

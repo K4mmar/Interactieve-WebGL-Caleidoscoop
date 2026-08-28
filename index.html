@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Caleidoscoop Camera</title>
+    <meta name="description" content="Een interactieve WebGL caleidoscoop camera met procedurele patronen en camera feed." />
+    <meta property="og:title" content="Caleidoscoop Camera" />
+    <meta property="og:description" content="Een interactieve WebGL caleidoscoop camera met procedurele patronen en camera feed." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      body, html {
+        touch-action: none; /* Prevents scroll on mobile */
+        overscroll-behavior: none;
+      }
+    </style>
+  </head>
+  <body class="bg-black text-slate-100 overflow-hidden select-none touch-none">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
