@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { Focus, EyeOff, SwitchCamera, CircleDot, SlidersHorizontal, Download, X } from 'lucide-react';
+import { Focus, EyeOff, Eye, SwitchCamera, CircleDot, SlidersHorizontal, Download, X, Maximize, Minimize } from 'lucide-react';
 
 // --- WebGL Shaders ---
 const vsSource = `
@@ -110,6 +110,25 @@ export default function App() {
   const [fps, setFps] = useState(60);
   const [snapshotData, setSnapshotData] = useState<string | null>(null);
   const [focalPoint, setFocalPoint] = useState<{ x: number, y: number } | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
+
+  const toggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else if (document.exitFullscreen) {
+        await document.exitFullscreen();
+      }
+    } catch (err) {
+      showToast("Fullscreen wordt niet ondersteund op dit apparaat.");
+    }
+  };
 
   // We use a mutable ref for render loop values to avoid dependency issues in requestAnimationFrame
   const renderState = useRef({
@@ -301,16 +320,12 @@ export default function App() {
 
   const handlePointerDown = (e: React.PointerEvent) => {
     // Avoid interfering with UI clicks
-    if ((e.target as HTMLElement).closest('header, footer, .modal-box')) return;
+    if ((e.target as HTMLElement).closest('header, footer, .modal-box, .zen-restore-btn')) return;
     
     renderState.current.centerX = e.clientX / window.innerWidth;
     renderState.current.centerY = e.clientY / window.innerHeight;
     
     setFocalPoint({ x: e.clientX, y: e.clientY });
-    
-    if (zenMode) {
-      setZenMode(false);
-    }
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
@@ -364,6 +379,17 @@ export default function App() {
         />
       )}
 
+      {/* Restore UI Button (Visible only in Zen Mode) */}
+      <div className={`absolute top-4 right-4 z-30 transition-all duration-300 ${zenMode ? 'opacity-100 scale-100' : 'opacity-0 scale-75 pointer-events-none'}`}>
+        <button 
+          onClick={() => setZenMode(false)}
+          className="zen-restore-btn w-10 h-10 rounded-full bg-slate-800/50 backdrop-blur-md border border-white/20 flex items-center justify-center active:scale-90 shadow-lg transition-colors hover:bg-slate-700/70"
+          title="Toon menu"
+        >
+          <Eye className="w-5 h-5 text-sky-400" />
+        </button>
+      </div>
+
       {/* Header */}
       <header className={`absolute top-0 inset-x-0 z-20 flex items-center justify-between p-4 max-w-lg mx-auto transition-all duration-300 ${zenMode ? 'opacity-0 -translate-y-4 pointer-events-none' : 'opacity-100'}`}>
         <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wider bg-slate-900/70 backdrop-blur-md border border-white/15">
@@ -377,12 +403,19 @@ export default function App() {
 
         <div className="flex items-center gap-2">
           <button 
+            onClick={toggleFullscreen} 
+            className="w-9 h-9 rounded-full bg-slate-800/75 backdrop-blur-md border border-white/20 flex items-center justify-center active:scale-90 transition-transform"
+            title="Volledig scherm"
+          >
+            {isFullscreen ? <Minimize className="w-4 h-4 text-slate-200" /> : <Maximize className="w-4 h-4 text-slate-200" />}
+          </button>
+          <button 
             onClick={() => {
               setZenMode(true);
-              showToast("Tik op het scherm voor het menu 👁️");
+              showToast("UI verborgen. Druk op het oog-icoon om terug te halen.");
             }} 
             className="w-9 h-9 rounded-full bg-slate-800/75 backdrop-blur-md border border-white/20 flex items-center justify-center active:scale-90 transition-transform"
-            title="Vrij zicht"
+            title="Verberg menu"
           >
             <EyeOff className="w-4 h-4 text-sky-400" />
           </button>
